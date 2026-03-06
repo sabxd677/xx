@@ -3,7 +3,7 @@
 import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getAccommodation } from "@/lib/data";
+import { getAccommodation, formatZAR, WHATSAPP_NUMBER } from "@/lib/data";
 
 export default function BookPage({
   params,
@@ -15,15 +15,13 @@ export default function BookPage({
   const router = useRouter();
 
   const [form, setForm] = useState({
-    guestName: "",
-    email: "",
+    fullName: "",
+    idNumber: "",
     phone: "",
-    checkIn: "",
-    checkOut: "",
-    guests: 1,
-    cardNumber: "",
-    cardExpiry: "",
-    cardCvc: "",
+    email: "",
+    moveInDate: "",
+    months: 1,
+    paymentMethod: "cashsend",
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -32,35 +30,23 @@ export default function BookPage({
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center">
         <h1 className="text-2xl font-bold text-gray-900 mb-4">
-          Accommodation not found
+          Place not found
         </h1>
-        <Link href="/accommodations" className="text-primary-600 hover:underline">
+        <Link href="/accommodations" className="text-[#007A4D] hover:underline">
           Browse accommodations
         </Link>
       </div>
     );
   }
 
-  const deposit = Math.round(
-    accommodation.price * (accommodation.depositPercent / 100)
-  );
+  const totalDueNow = accommodation.deposit + accommodation.adminFee;
+  const remainingRent = accommodation.monthlyRent - accommodation.deposit;
+  const totalMonths = form.months;
+  const totalRent = accommodation.monthlyRent * totalMonths;
 
-  const nights =
-    form.checkIn && form.checkOut
-      ? Math.max(
-          1,
-          Math.ceil(
-            (new Date(form.checkOut).getTime() -
-              new Date(form.checkIn).getTime()) /
-              (1000 * 60 * 60 * 24)
-          )
-        )
-      : 1;
-
-  const totalPrice = accommodation.price * nights;
-  const totalDeposit = deposit * nights;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -70,23 +56,26 @@ export default function BookPage({
 
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    const bookingId = `BK-${Date.now().toString(36).toUpperCase()}`;
+    const bookingId = `IK-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     const confirmationData = {
       bookingId,
       accommodationTitle: accommodation.title,
-      accommodationLocation: accommodation.location,
+      accommodationLocation: `${accommodation.location}, ${accommodation.province}`,
       accommodationImage: accommodation.images[0],
-      guestName: form.guestName,
+      accommodationType: accommodation.type,
+      fullName: form.fullName,
+      phone: form.phone,
       email: form.email,
-      checkIn: form.checkIn,
-      checkOut: form.checkOut,
-      guests: form.guests,
-      nights,
-      pricePerNight: accommodation.price,
-      totalPrice,
-      depositPaid: totalDeposit,
-      remainingBalance: totalPrice - totalDeposit,
+      moveInDate: form.moveInDate,
+      months: totalMonths,
+      paymentMethod: form.paymentMethod,
+      monthlyRent: accommodation.monthlyRent,
+      deposit: accommodation.deposit,
+      adminFee: accommodation.adminFee,
+      totalDueNow,
+      remainingRent,
+      totalRent,
     };
 
     sessionStorage.setItem(
@@ -98,50 +87,109 @@ export default function BookPage({
 
   const today = new Date().toISOString().split("T")[0];
 
+  const paymentMethods = [
+    {
+      value: "cashsend",
+      label: "FNB CashSend",
+      desc: "Send to cellphone number",
+    },
+    {
+      value: "ewallet",
+      label: "eWallet",
+      desc: "Absa, Nedbank, or Standard Bank",
+    },
+    {
+      value: "capitec_pay",
+      label: "Capitec Pay",
+      desc: "Send via Capitec app",
+    },
+    {
+      value: "bank_transfer",
+      label: "Bank Transfer (EFT)",
+      desc: "Direct deposit to account",
+    },
+  ];
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
-        <Link href="/" className="hover:text-primary-600">Home</Link>
+        <Link href="/" className="hover:text-[#007A4D]">Home</Link>
         <span>/</span>
-        <Link href={`/accommodations/${accommodation.id}`} className="hover:text-primary-600">
+        <Link
+          href={`/accommodations/${accommodation.id}`}
+          className="hover:text-[#007A4D]"
+        >
           {accommodation.title}
         </Link>
         <span>/</span>
-        <span className="text-gray-900 font-medium">Book</span>
+        <span className="text-gray-900 font-medium">Secure Your Spot</span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
         {/* Booking Form */}
         <div className="lg:col-span-3">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-8">
-            Complete Your Reservation
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+            Secure Your Spot
           </h1>
+          <p className="text-gray-500 mb-8">
+            Fill in your details and choose how to pay your deposit. First come,
+            first served!
+          </p>
 
           <form onSubmit={handleSubmit} className="space-y-8">
-            {/* Guest Details */}
+            {/* Personal Details */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-7 h-7 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center text-sm font-bold">
+                <span className="w-7 h-7 bg-green-100 text-[#007A4D] rounded-full flex items-center justify-center text-sm font-bold">
                   1
                 </span>
-                Guest Details
+                Your Details
               </h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Full Name
+                    Full Name (as per ID)
                   </label>
                   <input
                     type="text"
-                    name="guestName"
+                    name="fullName"
                     required
-                    value={form.guestName}
+                    value={form.fullName}
                     onChange={handleChange}
-                    placeholder="John Doe"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    placeholder="Thabo Mokoena"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#007A4D] focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    SA ID Number
+                  </label>
+                  <input
+                    type="text"
+                    name="idNumber"
+                    required
+                    value={form.idNumber}
+                    onChange={handleChange}
+                    placeholder="9001015009087"
+                    maxLength={13}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#007A4D] focus:border-transparent"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Cellphone Number
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      required
+                      value={form.phone}
+                      onChange={handleChange}
+                      placeholder="081 234 5678"
+                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#007A4D] focus:border-transparent"
+                    />
+                  </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Email
@@ -152,99 +200,72 @@ export default function BookPage({
                       required
                       value={form.email}
                       onChange={handleChange}
-                      placeholder="john@example.com"
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Phone
-                    </label>
-                    <input
-                      type="tel"
-                      name="phone"
-                      required
-                      value={form.phone}
-                      onChange={handleChange}
-                      placeholder="+1 (555) 123-4567"
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      placeholder="thabo@email.co.za"
+                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#007A4D] focus:border-transparent"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Stay Details */}
+            {/* Move-in Details */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-7 h-7 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center text-sm font-bold">
+                <span className="w-7 h-7 bg-green-100 text-[#007A4D] rounded-full flex items-center justify-center text-sm font-bold">
                   2
                 </span>
-                Stay Details
+                Move-in Details
               </h2>
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Check-in Date
-                    </label>
-                    <input
-                      type="date"
-                      name="checkIn"
-                      required
-                      min={today}
-                      value={form.checkIn}
-                      onChange={handleChange}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Check-out Date
-                    </label>
-                    <input
-                      type="date"
-                      name="checkOut"
-                      required
-                      min={form.checkIn || today}
-                      value={form.checkOut}
-                      onChange={handleChange}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Preferred Move-in Date
+                  </label>
+                  <input
+                    type="date"
+                    name="moveInDate"
+                    required
+                    min={today}
+                    value={form.moveInDate}
+                    onChange={handleChange}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#007A4D] focus:border-transparent"
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Number of Guests
+                    How many months? (30 days per month)
                   </label>
-                  <input
-                    type="number"
-                    name="guests"
-                    required
-                    min={1}
-                    max={accommodation.maxGuests}
-                    value={form.guests}
+                  <select
+                    name="months"
+                    value={form.months}
                     onChange={handleChange}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#007A4D] focus:border-transparent"
+                  >
+                    {[1, 2, 3, 6, 12].map((m) => (
+                      <option key={m} value={m}>
+                        {m} month{m > 1 ? "s" : ""} ({m * 30} days)
+                      </option>
+                    ))}
+                  </select>
                   <p className="text-xs text-gray-400 mt-1">
-                    Maximum {accommodation.maxGuests} guests
+                    You can always extend month-to-month after your initial period
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Payment Details */}
+            {/* Payment Method */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <span className="w-7 h-7 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center text-sm font-bold">
+                <span className="w-7 h-7 bg-green-100 text-[#007A4D] rounded-full flex items-center justify-center text-sm font-bold">
                   3
                 </span>
-                Payment Details
+                Payment Method for Deposit
               </h2>
-              <div className="bg-primary-50 rounded-xl p-4 mb-4 flex items-start gap-3">
+
+              <div className="bg-[#FFB612]/10 rounded-xl p-4 mb-4 flex items-start gap-3 border border-[#FFB612]/20">
                 <svg
-                  className="w-5 h-5 text-primary-500 shrink-0 mt-0.5"
+                  className="w-5 h-5 text-[#FFB612] shrink-0 mt-0.5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -256,67 +277,47 @@ export default function BookPage({
                     d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                <p className="text-sm text-primary-700">
-                  You are only paying the <strong>${totalDeposit} deposit</strong> now
-                  ({accommodation.depositPercent}%). The remaining balance of{" "}
-                  <strong>${totalPrice - totalDeposit}</strong> is due at check-in.
+                <p className="text-sm text-gray-700">
+                  You&apos;re paying <strong>{formatZAR(totalDueNow)}</strong> now
+                  ({formatZAR(accommodation.deposit)} deposit +{" "}
+                  {formatZAR(accommodation.adminFee)} admin fee). Your deposit
+                  counts towards your first month&apos;s rent!
                 </p>
               </div>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Card Number
+
+              <div className="space-y-3">
+                {paymentMethods.map((method) => (
+                  <label
+                    key={method.value}
+                    className={`flex items-center gap-4 border-2 rounded-xl p-4 cursor-pointer transition-colors ${
+                      form.paymentMethod === method.value
+                        ? "border-[#007A4D] bg-green-50"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={method.value}
+                      checked={form.paymentMethod === method.value}
+                      onChange={handleChange}
+                      className="accent-[#007A4D]"
+                    />
+                    <div>
+                      <p className="font-semibold text-sm text-gray-900">
+                        {method.label}
+                      </p>
+                      <p className="text-xs text-gray-500">{method.desc}</p>
+                    </div>
                   </label>
-                  <input
-                    type="text"
-                    name="cardNumber"
-                    required
-                    value={form.cardNumber}
-                    onChange={handleChange}
-                    placeholder="4242 4242 4242 4242"
-                    maxLength={19}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Expiry Date
-                    </label>
-                    <input
-                      type="text"
-                      name="cardExpiry"
-                      required
-                      value={form.cardExpiry}
-                      onChange={handleChange}
-                      placeholder="MM/YY"
-                      maxLength={5}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      CVC
-                    </label>
-                    <input
-                      type="text"
-                      name="cardCvc"
-                      required
-                      value={form.cardCvc}
-                      onChange={handleChange}
-                      placeholder="123"
-                      maxLength={4}
-                      className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    />
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-primary-600 text-white py-4 rounded-xl text-lg font-semibold hover:bg-primary-700 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full bg-[#007A4D] text-white py-4 rounded-xl text-lg font-semibold hover:bg-[#006040] transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {submitting ? (
                 <>
@@ -339,24 +340,11 @@ export default function BookPage({
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     />
                   </svg>
-                  Processing Payment...
+                  Processing...
                 </>
               ) : (
                 <>
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                    />
-                  </svg>
-                  Pay ${totalDeposit} Deposit Now
+                  Confirm &amp; Get Payment Details ({formatZAR(totalDueNow)})
                 </>
               )}
             </button>
@@ -366,7 +354,7 @@ export default function BookPage({
         {/* Order Summary Sidebar */}
         <div className="lg:col-span-2">
           <div className="sticky top-24 bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-            <div className="h-48 overflow-hidden">
+            <div className="h-44 overflow-hidden">
               <img
                 src={accommodation.images[0]}
                 alt={accommodation.title}
@@ -378,59 +366,68 @@ export default function BookPage({
                 {accommodation.title}
               </h3>
               <p className="text-sm text-gray-500 mb-4">
-                {accommodation.location}
+                {accommodation.location}, {accommodation.province}
               </p>
 
               <div className="space-y-3 border-t border-gray-100 pt-4">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">
-                    ${accommodation.price} x {nights} night{nights > 1 ? "s" : ""}
+                    Monthly rent
                   </span>
-                  <span className="font-medium">${totalPrice}</span>
+                  <span className="font-medium">
+                    {formatZAR(accommodation.monthlyRent)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-600">
-                    Deposit ({accommodation.depositPercent}%)
+                    Duration
                   </span>
-                  <span className="font-medium text-primary-600">
-                    ${totalDeposit}
+                  <span className="font-medium">
+                    {totalMonths} month{totalMonths > 1 ? "s" : ""} ({totalMonths * 30} days)
                   </span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Due at check-in</span>
-                  <span className="font-medium">
-                    ${totalPrice - totalDeposit}
-                  </span>
+                <div className="border-t border-gray-100 pt-3">
+                  <p className="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wider">
+                    Due now to secure
+                  </p>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Deposit (towards rent)</span>
+                    <span className="font-medium text-[#007A4D]">
+                      {formatZAR(accommodation.deposit)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm mt-1">
+                    <span className="text-gray-600">Admin fee (once-off)</span>
+                    <span className="font-medium">
+                      {formatZAR(accommodation.adminFee)}
+                    </span>
+                  </div>
                 </div>
               </div>
 
               <div className="border-t border-gray-100 mt-4 pt-4">
                 <div className="flex justify-between items-baseline">
-                  <span className="font-bold text-gray-900">
-                    Due now (deposit)
-                  </span>
-                  <span className="text-2xl font-bold text-primary-600">
-                    ${totalDeposit}
+                  <span className="font-bold text-gray-900">Total due now</span>
+                  <span className="text-2xl font-bold text-[#007A4D]">
+                    {formatZAR(totalDueNow)}
                   </span>
                 </div>
+                <p className="text-xs text-gray-400 mt-2">
+                  Remaining {formatZAR(remainingRent)} rent due before move-in
+                </p>
               </div>
 
-              <div className="mt-4 flex items-center gap-2 text-xs text-gray-400">
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                  />
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex items-center justify-center gap-2 text-sm text-[#25D366] hover:underline"
+              >
+                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                 </svg>
-                Free cancellation up to 48 hours before check-in
-              </div>
+                Need help? WhatsApp us
+              </a>
             </div>
           </div>
         </div>

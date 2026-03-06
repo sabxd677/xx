@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
-  title: "StaySecure - Book Accommodations with Deposit",
+  title: "iKhayaRentals - Affordable Accommodation in South Africa",
   description:
-    "Browse and secure premium accommodations with a simple deposit fee. Find apartments, villas, cabins, and more.",
+    "Find affordable rooms, flats, and houses across Mzansi. Pay your deposit via CashSend or eWallet. First come, first served!",
 };
 
 export default function RootLayout({
@@ -20,6 +21,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <WhatsAppButton />
       </body>
     </html>
   );

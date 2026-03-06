@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import SAFlag from "./SAFlag";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -10,7 +11,7 @@ export default function Navbar() {
 
   const links = [
     { href: "/", label: "Home" },
-    { href: "/accommodations", label: "Browse" },
+    { href: "/accommodations", label: "Find a Place" },
   ];
 
   return (
@@ -18,7 +19,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-accent-500 rounded-lg flex items-center justify-center">
+            <div className="w-9 h-9 bg-gradient-to-br from-[#007A4D] to-[#FFB612] rounded-lg flex items-center justify-center">
               <svg
                 className="w-5 h-5 text-white"
                 fill="none"
@@ -33,9 +34,12 @@ export default function Navbar() {
                 />
               </svg>
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-primary-600 to-accent-600 bg-clip-text text-transparent">
-              StaySecure
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xl font-bold text-gray-900">
+                iKhaya<span className="text-[#007A4D]">Rentals</span>
+              </span>
+              <SAFlag className="w-7 h-4" />
+            </div>
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
@@ -45,8 +49,8 @@ export default function Navbar() {
                 href={link.href}
                 className={`text-sm font-medium transition-colors ${
                   pathname === link.href
-                    ? "text-primary-600"
-                    : "text-gray-600 hover:text-primary-600"
+                    ? "text-[#007A4D]"
+                    : "text-gray-600 hover:text-[#007A4D]"
                 }`}
               >
                 {link.label}
@@ -54,9 +58,9 @@ export default function Navbar() {
             ))}
             <Link
               href="/accommodations"
-              className="bg-primary-600 text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
+              className="bg-[#007A4D] text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-[#006040] transition-colors shadow-sm"
             >
-              Book Now
+              Secure Your Spot
             </Link>
           </div>
 
@@ -95,7 +99,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="block py-2 text-gray-600 hover:text-primary-600"
+                className="block py-2 text-gray-600 hover:text-[#007A4D]"
                 onClick={() => setMobileOpen(false)}
               >
                 {link.label}
@@ -103,10 +107,10 @@ export default function Navbar() {
             ))}
             <Link
               href="/accommodations"
-              className="mt-2 block text-center bg-primary-600 text-white px-5 py-2 rounded-full text-sm font-medium"
+              className="mt-2 block text-center bg-[#007A4D] text-white px-5 py-2 rounded-full text-sm font-medium"
               onClick={() => setMobileOpen(false)}
             >
-              Book Now
+              Secure Your Spot
             </Link>
           </div>
         )}

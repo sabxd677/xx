@@ -4,39 +4,39 @@ export interface Accommodation {
   description: string;
   longDescription: string;
   location: string;
-  price: number;
-  depositPercent: number;
+  province: string;
+  monthlyRent: number;
+  deposit: number;
+  adminFee: number;
   images: string[];
   amenities: string[];
-  maxGuests: number;
+  maxOccupants: number;
   bedrooms: number;
   bathrooms: number;
-  rating: number;
-  reviewCount: number;
-  type: "apartment" | "house" | "villa" | "studio" | "cabin";
+  type: "room" | "cottage" | "flat" | "house" | "bachelor" | "sharing";
+  available: boolean;
   featured: boolean;
 }
 
 export interface BookingDetails {
   accommodationId: string;
-  guestName: string;
-  email: string;
+  fullName: string;
+  idNumber: string;
   phone: string;
-  checkIn: string;
-  checkOut: string;
-  guests: number;
-  cardNumber: string;
-  cardExpiry: string;
-  cardCvc: string;
-  depositAmount: number;
-  totalAmount: number;
+  email: string;
+  moveInDate: string;
+  months: number;
+  paymentMethod: "cashsend" | "ewallet" | "bank_transfer" | "capitec_pay";
 }
 
 export interface BookingConfirmation {
   bookingId: string;
   accommodation: Accommodation;
   details: BookingDetails;
-  depositPaid: number;
-  remainingBalance: number;
-  status: "confirmed";
+  depositAmount: number;
+  adminFee: number;
+  totalDueNow: number;
+  monthlyRent: number;
+  firstMonthDue: number;
+  status: "pending_payment" | "confirmed";
 }
