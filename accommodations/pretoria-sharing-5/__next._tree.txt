@@ -1,0 +1,5 @@
+:HL["/_next/static/chunks/7e457cd87ec2ef8c.css","style"]
+:HL["https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&h=600&fit=crop","image"]
+:HL["https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&h=600&fit=crop","image"]
+:HL["https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=800&h=600&fit=crop","image"]
+0:{"buildId":"3-F18Vfo1Y1FEn_z12Xz7","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"accommodations","paramType":null,"paramKey":"accommodations","hasRuntimePrefetch":false,"slots":{"children":{"name":"id","paramType":"d","paramKey":"pretoria-sharing-5","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
