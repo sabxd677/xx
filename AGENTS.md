@@ -1,7 +1,15 @@
 ## Cursor Cloud specific instructions
 
-This repository is currently an empty scaffold (single `README.md`). There are no services, dependencies, build steps, or tests to run. Once application code is added, this section should be updated with:
+The project is a Next.js 16 accommodation booking website located in `/workspace/accommodation-site`.
 
-- How to install dependencies
-- How to run, build, lint, and test the application
-- Any non-obvious development caveats
+### Running the application
+
+- `cd accommodation-site && npm run dev` starts the dev server on port 3000
+- `npm run build` creates a production build
+- `npm run lint` runs ESLint (flat config format, `eslint.config.mjs`)
+
+### Notes
+
+- Next.js 16 removed the `next lint` CLI subcommand; lint is run via `eslint src` directly.
+- External Unsplash images are used for accommodation photos; `next.config.ts` has `images.remotePatterns` configured for `images.unsplash.com`.
+- The booking flow uses `sessionStorage` to pass confirmation data between pages (no backend/database).
